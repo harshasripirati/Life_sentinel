@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Sentinel - Health Monitor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 { color: #667eea; text-align: center; margin-bottom: 10px; }
+        h2, h3 { color: #667eea; margin: 20px 0 10px 0; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #333; font-weight: 500; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        input:focus, select:focus { outline: none; border-color: #667eea; }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: translateY(-2px); }
+        .button-group { display: flex; gap: 10px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+        .result-card { background: #f5f5f5; padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .risk-low { color: #27ae60; font-weight: bold; font-size: 18px; }
+        .risk-medium { color: #f39c12; font-weight: bold; font-size: 18px; }
+        .risk-critical { color: #e74c3c; font-weight: bold; font-size: 18px; }
+        .history-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value { font-size: 24px; font-weight: bold; margin: 10px 0; }
+        .success { background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .error { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .user-info {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logout-btn { background: #e74c3c; padding: 8px 20px; }
+        .toggle-link { text-align: center; margin-top: 20px; cursor: pointer; color: #667eea; }
+        .toggle-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="authSection">
+            <h1>💙 Life Sentinel - Health Monitor</h1>
+            <p style="text-align: center; color: #666;">Your Personal Health Monitoring System with Cloud Storage</p>
+            
+            <h2 id="authTitle">Login</h2>
+            <div id="authError" class="error" style="display:none;"></div>
+            <div id="authSuccess" class="success" style="display:none;"></div>
+            
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>📞 Phone Number:</label>
+                    <input type="tel" id="loginPhone" placeholder="Enter 10-digit phone number" maxlength="10">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Password:</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password">
+                </div>
+                <div class="button-group">
+                    <button onclick="handleLogin()">Login</button>
+                </div>
+            </div>
+            
+            <div id="registerForm" style="display:none;">
+                <div class="form-group">
+                    <label>👤 Full Name:</label>
+                    <input type="text" id="regName" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label>🎂 Age:</label>
+                    <input type="number" id="regAge" placeholder="Enter your age">
+                </div>
+                <div class="form-group">
+                    <label>🏡 Village/Town:</label>
+                    <input type="text" id="regVillage" placeholder="Enter your village/town">
+                </div>
+                <div class="form-group">
+                    <label>📞 Phone Number:</label>
+                    <input type="tel" id="regPhone" placeholder="Enter 10-digit phone number" maxlength="10">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Password:</label>
+                    <input type="password" id="regPassword" placeholder="Enter password (min 6 characters)">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Confirm Password:</label>
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm password">
+                </div>
+                <div class="button-group">
+                    <button onclick="handleRegister()">Register</button>
+                </div>
+            </div>
+            
+            <div class="toggle-link" onclick="toggleAuthMode()" id="toggleText">
+                Don't have an account? Register here
+            </div>
+        </div>
+
+        <div id="mainApp" style="display:none;">
+            <div class="user-info">
+                <span>👋 Welcome, <strong id="userName"></strong>!</span>
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+
+            <h2>📊 Enter Health Details</h2>
+            
+            <div class="button-group">
+                <button onclick="generateRandomValues()">🎲 Auto Generate Values</button>
+                <button onclick="clearHealthInputs()">🗑️ Clear Form</button>
+            </div>
+
+            <div class="form-group">
+                <label>⚖️ Weight (kg):</label>
+                <input type="number" id="weight" step="0.1" placeholder="50-100">
+            </div>
+            <div class="form-group">
+                <label>📏 Height (cm):</label>
+                <input type="number" id="height" step="0.1" placeholder="150-200">
+            </div>
+            <div class="form-group">
+                <label>🌡️ Temperature (°C):</label>
+                <input type="number" id="temp" step="0.1" placeholder="36.0-37.5">
+            </div>
+            <div class="form-group">
+                <label>❤️ Heartbeat (bpm):</label>
+                <input type="number" id="heart" placeholder="60-100">
+            </div>
+            <div class="form-group">
+                <label>🫁 Oxygen Level (%):</label>
+                <input type="number" id="oxygen" placeholder="95-100">
+            </div>
+            <div class="form-group">
+                <label>💉 Blood Pressure:</label>
+                <input type="text" id="bp" placeholder="120/80">
+            </div>
+            <div class="form-group">
+                <label>🍬 Blood Sugar (mg/dL):</label>
+                <input type="number" id="sugar" placeholder="70-140">
+            </div>
+            <div class="form-group">
+                <label>😴 Sleep Hours:</label>
+                <input type="number" id="sleep" step="0.5" placeholder="6-8">
+            </div>
+            <div class="form-group">
+                <label>🥗 Food Type:</label>
+                <select id="foodType">
+                    <option value="Veg">🌱 Vegetarian</option>
+                    <option value="NonVeg">🍗 Non-Vegetarian</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>🤒 Any Health Issues? (Optional):</label>
+                <input type="text" id="disease" placeholder="e.g., Diabetes, Hypertension">
+            </div>
+
+            <div class="button-group">
+                <button onclick="analyzeAndSaveHealth()">🔍 Analyze & Save Health</button>
+            </div>
+
+            <div id="analysisResult" style="display:none;">
+                <h2>🧠 Health Analysis</h2>
+                <div id="riskInfo" class="result-card"></div>
+                <div id="suggestions" class="result-card"></div>
+            </div>
+
+            <div id="statsSection" style="display:none;">
+                <h2>📊 Your Health Statistics</h2>
+                <div id="stats" class="stats-grid"></div>
+            </div>
+
+            <div id="historySection" style="display:none;">
+                <h2>📜 Recent Health Records</h2>
+                <div id="history"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = localStorage.getItem('token');
+        let currentUser = null;
+
+        if (authToken) verifyToken();
+
+        async function verifyToken() {
+            try {
+                const response = await fetch('/api/users/profile', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    showMainApp();
+                } else {
+                    localStorage.removeItem('token');
+                    authToken = null;
+                }
+            } catch (error) {
+                localStorage.removeItem('token');
+                authToken = null;
+            }
+        }
+
+        function toggleAuthMode() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const authTitle = document.getElementById('authTitle');
+            const toggleText = document.getElementById('toggleText');
+            
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                authTitle.textContent = 'Login';
+                toggleText.textContent = "Don't have an account? Register here";
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                authTitle.textContent = 'Register';
+                toggleText.textContent = "Already have an account? Login here";
+            }
+        }
+
+        async function handleLogin() {
+            const phone = document.getElementById('loginPhone').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!phone || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/users/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('token', authToken);
+                    showMainApp();
+                } else {
+                    alert(data.message || 'Login failed');
+                }
+            } catch (error) {
+                alert('Server error. Make sure backend is running');
+            }
+        }
+
+        async function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const age = document.getElementById('regAge').value;
+            const village = document.getElementById('regVillage').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            if (!name || !age || !village || !phone || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            if (phone.length !== 10) {
+                alert('Phone number must be 10 digits');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, age, village, phone, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Registration successful! Please login.');
+                    toggleAuthMode();
+                } else {
+                    alert(data.message || 'Registration failed');
+                }
+            } catch (error) {
+                alert('Server error: ' + error.message);
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('userName').textContent = currentUser.name;
+            loadHealthStats();
+            loadHealthHistory();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('token');
+            authToken = null;
+            currentUser = null;
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('mainApp').style.display = 'none';
+        }
+
+        function generateRandomValues() {
+            document.getElementById('temp').value = (36 + Math.random() * 2).toFixed(1);
+            document.getElementById('heart').value = Math.floor(60 + Math.random() * 40);
+            document.getElementById('oxygen').value = Math.floor(92 + Math.random() * 8);
+            document.getElementById('bp').value = `${Math.floor(110 + Math.random() * 20)}/${Math.floor(70 + Math.random() * 15)}`;
+            document.getElementById('sugar').value = Math.floor(80 + Math.random() * 60);
+            document.getElementById('weight').value = (55 + Math.random() * 30).toFixed(1);
+            document.getElementById('height').value = (155 + Math.random() * 30).toFixed(1);
+            document.getElementById('sleep').value = (6 + Math.random() * 3).toFixed(1);
+        }
+
+        function clearHealthInputs() {
+            const inputs = ['weight', 'height', 'temp', 'heart', 'oxygen', 'bp', 'sugar', 'sleep', 'disease'];
+            inputs.forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('foodType').value = 'Veg';
+            document.getElementById('analysisResult').style.display = 'none';
+        }
+
+        async function analyzeAndSaveHealth() {
+            const healthData = {
+                weight: parseFloat(document.getElementById('weight').value),
+                height: parseFloat(document.getElementById('height').value),
+                temperature: parseFloat(document.getElementById('temp').value),
+                heartbeat: parseInt(document.getElementById('heart').value),
+                oxygen: parseInt(document.getElementById('oxygen').value),
+                bp: document.getElementById('bp').value,
+                sugar: parseInt(document.getElementById('sugar').value),
+                sleepHours: parseFloat(document.getElementById('sleep').value),
+                foodType: document.getElementById('foodType').value,
+                disease: document.getElementById('disease').value || 'General'
+            };
+
+            for (let [key, value] of Object.entries(healthData)) {
+                if ((!value && value !== 0) || value === '') {
+                    alert(`Please fill ${key} field!`);
+                    return;
+                }
+            }
+
+            const heightM = healthData.height / 100;
+            const bmi = (healthData.weight / (heightM * heightM)).toFixed(1);
+
+            let riskLevel = 'Low';
+            let riskClass = 'risk-low';
+            let doctorRecommended = 'General Physician';
+            let suggestions = [];
+
+            if (healthData.temperature > 38 || healthData.heartbeat > 100 || 
+                healthData.oxygen < 92 || healthData.sugar > 140) {
+                riskLevel = 'Critical';
+                riskClass = 'risk-critical';
+                doctorRecommended = 'Cardiologist / Endocrinologist';
+                suggestions.push('⚠️ Immediate medical attention recommended');
+            } else if (healthData.temperature > 37 || healthData.heartbeat > 90 || 
+                       healthData.sugar > 120) {
+                riskLevel = 'Medium';
+                riskClass = 'risk-medium';
+                doctorRecommended = 'Physician / Dietitian';
+                suggestions.push('📋 Schedule a checkup soon');
+            } else {
+                suggestions.push('✅ You are doing great! Keep maintaining healthy habits');
+            }
+
+            if (healthData.temperature > 37) suggestions.push('💧 Stay hydrated and take rest');
+            if (healthData.heartbeat > 90) suggestions.push('🧘 Practice deep breathing exercises');
+            if (healthData.oxygen < 95) suggestions.push('🌬️ Do breathing exercises regularly');
+            if (healthData.sugar > 120) suggestions.push('🍎 Reduce sugar intake');
+            if (healthData.sleepHours < 6) suggestions.push('😴 Try to get 7-8 hours of sleep');
+
+            document.getElementById('riskInfo').innerHTML = `
+                <p><strong>Risk Level:</strong> <span class="${riskClass}">${riskLevel}</span></p>
+                <p><strong>BMI:</strong> ${bmi}</p>
+                <p><strong>Recommended Doctor:</strong> ${doctorRecommended}</p>
+            `;
+
+            document.getElementById('suggestions').innerHTML = `
+                <h3>📌 Suggestions:</h3>
+                <ul>${suggestions.map(s => `<li>${s}</li>`).join('')}</ul>
+            `;
+
+            document.getElementById('analysisResult').style.display = 'block';
+
+            try {
+                const response = await fetch('/api/health/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(healthData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Health data saved successfully!');
+                    loadHealthStats();
+                    loadHealthHistory();
+                } else {
+                    alert('Error saving data: ' + result.message);
+                }
+            } catch (error) {
+                alert('Server error: ' + error.message);
+            }
+        }
+
+        async function loadHealthStats() {
+            try {
+                const response = await fetch('/api/health/stats', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    const stats = result.data;
+                    document.getElementById('stats').innerHTML = `
+                        <div class="stat-card">
+                            <div>📊 Total Checks</div>
+                            <div class="stat-value">${stats.totalChecks}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div>📏 Average BMI</div>
+                            <div class="stat-value">${stats.averageBMI}</div>
+                        </div>
+                    `;
+                    document.getElementById('statsSection').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadHealthHistory() {
+            try {
+                const response = await fetch('/api/health/history', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const result = await response.json();
+                
+                if (result.success && result.data.length > 0) {
+                    const historyHtml = result.data.map(record => `
+                        <div class="history-item">
+                            <strong>📅 ${new Date(record.createdAt).toLocaleString()}</strong>
+                            <p>❤️ Heartbeat: ${record.healthData.heartbeat} bpm | 🫁 Oxygen: ${record.healthData.oxygen}%</p>
+                            <p>⚠️ Risk: ${record.analysis.riskLevel} | BMI: ${record.analysis.bmi}</p>
+                        </div>
+                    `).join('');
+                    
+                    document.getElementById('history').innerHTML = historyHtml;
+                    document.getElementById('historySection').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+    </script>
+</body>
+</html>
